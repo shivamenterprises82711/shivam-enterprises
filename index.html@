@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b91c1c" />
+  <title>Shivam Enterprises</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; padding-bottom: 76px; }
+    header { background: #b91c1c; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 18px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    button { border: none; background: #b91c1c; color: #fff; border-radius: 8px; padding: 9px 13px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button.alt { background: #e2e8f0; color: #0f172a; }
+    button.green { background: #15803d; }
+    button.small { padding: 6px 10px; font-size: 13px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; margin: 6px 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+    .prod img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; background: #f1f5f9; }
+    .price { color: #15803d; font-weight: 700; margin: 4px 0; }
+    .muted { color: #64748b; font-size: 13px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; background: #fee2e2; color: #991b1b; font-weight: 600; }
+    .hidden { display: none; }
+    .bar { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Shivam Enterprises</h1>
+      <div id="userTag" style="font-size:12px;opacity:.9;">Not signed in</div>
+    </div>
+    <button id="logoutBtn" class="alt small hidden">Logout</button>
+  </header>
+
+  <div class="wrap">
+    <div id="authView" class="card">
+      <h3 style="margin-top:0;">Account Login</h3>
+      <p class="muted">Naye customer email aur password se signup karein. Owner apne email se login karein.</p>
+      <input id="authName" type="text" placeholder="Poora Naam (naye customer ke liye)" />
+      <input id="authPhone" type="tel" placeholder="Mobile Number (naye customer ke liye)" />
+      <input id="authEmail" type="email" placeholder="Email address" />
+      <input id="authPass" type="password" placeholder="Password (kam se kam 6 akshar)" />
+      <div class="tabs">
+        <button id="loginBtn">Login</button>
+        <button id="signupBtn" class="green">New Customer Signup</button>
+      </div>
+      <div id="authMsg" class="muted"></div>
+    </div>
+
+    <div id="customerView" class="hidden">
+      <div class="tabs">
+        <button id="cTabStore">Store</button>
+        <button id="cTabFiles" class="alt">Mere Bills, Scheme &amp; Dues</button>
+      </div>
+
+      <div id="cStorePane">
+        <input id="searchBox" type="text" placeholder="Masala, brand, weight khojein..." />
+        <div id="storeGrid" class="grid"></div>
+      </div>
+
+      <div id="cFilesPane" class="hidden">
+        <div class="card">
+          <div>Pending Dues</div>
+          <div id="myDues" style="font-size:24px;font-weight:800;color:#b91c1c;">₹0</div>
+        </div>
+        <div id="myRecords"></div>
+      </div>
+    </div>
+
+    <div id="ownerView" class="hidden">
+      <div class="tabs">
+        <button id="oTabProducts">Add / Manage Products</button>
+        <button id="oTabCustomers" class="alt">Customer Files &amp; Dues</button>
+        <button id="oTabOrders" class="alt">Orders</button>
+      </div>
+
+      <div id="oProductsPane">
+        <div class="card">
+          <h3 style="margin-top:0;">Store Mein Product Jodein</h3>
+          <input id="pName" type="text" placeholder="Product Naam (jaise MDH Kashmiri Mirch 100g)" />
+          <input id="pCategory" type="text" placeholder="Category (Spices / Combo / Pouch)" />
+          <input id="pPrice" type="number" placeholder="Price / MRP (₹)" />
+          <input id="pImg" type="url" placeholder="Product Photo Link (optional)" />
+          <button id="addProdBtn" class="green">Save Product</button>
+        </div>
+        <div id="ownerProdList"></div>
+      </div>
+
+      <div id="oCustomersPane" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0;">Customer Folder Chunein</h3>
+          <select id="custSelect"></select>
+          <div id="selectedCustInfo" class="muted"></div>
+          <label class="muted">Total Pending Dues Update Karein (₹)</label>
+          <input id="duesInput" type="number" placeholder="Baki dues amount dalein" />
+          <button id="saveDuesBtn" class="small">Update Dues</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Scheme PDF ya Bill Photo Bhejein</h3>
+          <select id="recType">
+            <option value="Bill Photo">Bill Photo</option>
+            <option value="Scheme PDF">Scheme PDF</option>
+            <option value="Dues Note">Dues Note</option>
+          </select>
+          <input id="recTitle" type="text" placeholder="Title (jaise Bill #14 ya Holi Scheme)" />
+          <input id="recFile" type="file" accept="image/*,application/pdf" />
+          <input id="recLink" type="url" placeholder="Ya Google Drive PDF/photo link paste karein (optional)" />
+          <textarea id="recNote" rows="2" placeholder="Customer ke liye note (optional)"></textarea>
+          <button id="sendRecBtn" class="green">Customer Ko Bhejein</button>
+          <div id="uploadMsg" class="muted" style="margin-top:6px;"></div>
+        </div>
+        <div id="ownerCustRecords"></div>
+      </div>
+
+      <div id="oOrdersPane" class="hidden">
+        <div id="ownerOrderList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartBar" class="bar hidden">
+    <div id="cartSummary">0 items • ₹0</div>
+    <button id="placeOrderBtn" class="green small">Place Order</button>
+  </div>
+
+  <script type="module">
+    const CDN = "https://gstatic.com";
+    const { initializeApp } = await import(CDN + "firebase-app.js");
+    const {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut
+    } = await import(CDN + "firebase-auth.js");
+    const {
+      getFirestore, collection, doc, setDoc, getDoc, getDocs,
+      addDoc, deleteDoc, updateDoc, query, orderBy
+    } = await import(CDN + "firebase-firestore.js");
+    const {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } = await import(CDN + "firebase-storage.js");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAjnf4UQb4TzzjEFD6b3PY42EhzjVgQgMg",
+      authDomain: "shivamenterprises82711.firebaseapp.com",
+      projectId: "shivamenterprises82711",
+      storageBucket: "shivamenterprises82711.firebasestorage.app",
+      messagingSenderId: "380123483851",
+      appId: "1:380123483851:web:91d5f0dc2ba5f7529f554e",
+      measurementId: "G-N3L27S6BF9"
+    };
+    const OWNER_EMAIL = "yadav993193@gmail.com";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const $ = id => document.getElementById(id);
+    let currentUser = null;
+    let products = [];
+    const cart = {};
+
+    function el(tag, attrs, children) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(k => {
+          if (k === "onclick") node.onclick = attrs[k];
+          else if (k === "text") node.textContent = attrs[k];
+          else node.setAttribute(k, attrs[k]);
+        });
+      }
+      if (children) children.forEach(c => { if (c) node.appendChild(c); });
+      return node;
+    }
+
+    $("loginBtn").onclick = async () => {
+      try {
+        await signInWithEmailAndPassword(auth, $("authEmail").value.trim(), $("authPass").value);
+      } catch (e) { $("authMsg").textContent = e.message; }
+    };
+
+    $("signupBtn").onclick = async () => {
+      try {
+        const email = $("authEmail").value.trim();
+        const pass = $("authPass").value;
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "customers", cred.user.uid), {
+          name: $("authName").value.trim() || "Customer",
+          phone: $("authPhone").value.trim(),
+          email: email,
+          dues: 0,
+          createdAt: Date.now()
+        });
+      } catch (e) { $("authMsg").textContent = e.message; }
+    };
+
+    $("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async user => {
+      currentUser = user;
+      $("authView").classList.toggle("hidden", !!user);
+      $("logoutBtn").classList.toggle("hidden", !user);
+      if (!user) {
+        $("customerView").classList.add("hidden");
+        $("ownerView").classList.add("hidden");
+        $("cartBar").classList.add("hidden");
+        $("userTag").textContent = "Not signed in";
+        return;
+      }
+      const isOwner = user.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+      $("userTag").textContent = isOwner ? "Owner: " + user.email : user.email;
+      $("ownerView").classList.toggle("hidden", !isOwner);
+      $("customerView").classList.toggle("hidden", isOwner);
+      $("cartBar").classList.toggle("hidden", isOwner);
+      await loadProducts();
+      if (isOwner) {
+        await loadCustomers();
+        await loadOrders();
+      } else {
+        await loadMyFolder(user.uid);
+      }
+    });
+
+    async function loadProducts() {
+      const snap = await getDocs(collection(db, "products"));                                                                                                                              products = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+renderStore();
+renderOwnerProducts();
+}
+function renderStore() {
+const q = ($("searchBox").value || "").toLowerCase();
+const filtered = products.filter(p => (p.name + " " + (p.category || "")).toLowerCase().includes(q));
+const grid = $("storeGrid");
+grid.innerHTML = "";
+if (!filtered.length) {
+grid.appendChild(el("div", { class: "muted", text: "Abhi koi product add nahi hai." }));
+} else {
+filtered.forEach(p => {
+const qty = cart[p.id] || 0;
+const img = p.imageUrl ? el("img", { src: p.imageUrl, alt: p.name }) : el("img", { alt: "" });
+const controls = el("div", { style: "display:flex;gap:8px;align-items:center;" }, [
+el("button", { class: "small", text: "-", onclick: () => { cart[p.id] = Math.max(0, (cart[p.id] || 0) - 1); renderStore(); } }),
+el("span", { text: String(qty) }),
+el("button", { class: "small", text: "+", onclick: () => { cart[p.id] = (cart[p.id] || 0) + 1; renderStore(); } })
+]);
+grid.appendChild(el("div", { class: "card prod", style: "margin:0;" }, [
+img,
+el("div", { style: "font-weight:600;margin-top:6px;", text: p.name }),
+el("div", { class: "muted", text: p.category || "" }),
+el("div", { class: "price", text: "₹" + p.price }),
+controls
+]));
+});
+}
+updateCartBar();
+}
+$("searchBox").oninput = renderStore;
+function updateCartBar() {
+let count = 0;
+let total = 0;
+products.forEach(p => {
+const q = cart[p.id] || 0;
+count += q;
+total += q * Number(p.price || 0);
+});
+$("cartSummary").textContent = count + " items • ₹" + total;
+}
+$("placeOrderBtn").onclick = async () => {
+const items = products
+.filter(p => (cart[p.id] || 0) > 0)
+.map(p => ({ name: p.name, qty: cart[p.id], price: Number(p.price) }));
+if (!items.length) return alert("Pehle kam se kam 1 product jodein.");
+const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+await addDoc(collection(db, "orders"), {
+uid: currentUser.uid,
+customerEmail: currentUser.email,
+items: items,
+total: total,
+status: "New",
+createdAt: Date.now()
+});
+Object.keys(cart).forEach(k => delete cart[k]);
+renderStore();
+alert("Order bhej diya gaya!");
+};
+async function loadMyFolder(uid) {
+const cSnap = await getDoc(doc(db, "customers", uid));
+const dues = cSnap.exists() ? (cSnap.data().dues || 0) : 0;
+$("myDues").textContent = "₹" + dues;
+const rSnap = await getDocs(query(collection(db, "customers", uid, "records"), orderBy("createdAt", "desc")));
+const box = $("myRecords");
+box.innerHTML = "";
+if (!rSnap.docs.length) {
+box.appendChild(el("div", { class: "card muted", text: "Abhi aapke folder mein koi bill ya scheme nahi hai." }));
+} else {
+rSnap.docs.forEach(d => box.appendChild(buildRecordCard(d.data())));
+}
+}
+function buildRecordCard(r) {
+const children = [
+el("span", { class: "badge", text: r.type }),
+el("div", { style: "font-weight:700;margin-top:6px;", text: r.title }),
+el("div", { class: "muted", text: r.note || "" })
+];
+if (r.fileUrl) {
+children.push(el("div", { style: "margin-top:6px;" }, [
+el("a", { href: r.fileUrl, target: "_blank", rel: "noopener", text: r.type + " kholein" })
+]));
+}
+return el("div", { class: "card" }, children);
+}
+$("addProdBtn").onclick = async () => {
+const name = $("pName").value.trim();
+const price = Number($("pPrice").value);
+if (!name || !price) return alert("Product naam aur price dalein.");
+await addDoc(collection(db, "products"), {
+name: name,
+category: $("pCategory").value.trim(),
+price: price,
+imageUrl: $("pImg").value.trim(),
+createdAt: Date.now()
+});
+$("pName").value = "";
+$("pCategory").value = "";
+$("pPrice").value = "";
+$("pImg").value = "";
+await loadProducts();
+};
+function renderOwnerProducts() {
+const box = $("ownerProdList");
+box.innerHTML = "";
+products.forEach(p => {
+const info = el("div", null, [
+el("strong", { text: p.name }),
+el("span", { class: "muted", text: " (" + (p.category || "General") + ") — ₹" + p.price })
+]);
+const del = el("button", {
+class: "alt small",
+text: "Delete",
+onclick: async () => { await deleteDoc(doc(db, "products", p.id)); await loadProducts(); }
+});
+box.appendChild(el("div", { class: "card", style: "display:flex;justify-content:space-between;align-items:center;" }, [info, del]));
+});
+}
+async function loadCustomers() {
+const snap = await getDocs(collection(db, "customers"));
+const list = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+const sel = $("custSelect");
+sel.innerHTML = "";
+list.forEach(c => {
+sel.appendChild(el("option", { value: c.uid, text: c.name + " (" + (c.phone || c.email) + ")" }));
+});
+if (list.length) await loadSelectedCustomer(list[0].uid);
+}
+$("custSelect").onchange = () => loadSelectedCustomer($("custSelect").value);
+async function loadSelectedCustomer(uid) {
+if (!uid) return;
+const cSnap = await getDoc(doc(db, "customers", uid));
+const c = cSnap.data() || {};
+$("selectedCustInfo").textContent = (c.name || "") + " • " + (c.phone || "") + " • " + (c.email || "");
+$("duesInput").value = c.dues || 0;
+const rSnap = await getDocs(query(collection(db, "customers", uid, "records"), orderBy("createdAt", "desc")));
+const box = $("ownerCustRecords");
+box.innerHTML = "";
+rSnap.docs.forEach(d => box.appendChild(buildRecordCard(d.data())));
+}
+$("saveDuesBtn").onclick = async () => {
+const uid = $("custSelect").value;
+if (!uid) return;
+await updateDoc(doc(db, "customers", uid), { dues: Number($("duesInput").value || 0) });
+alert("Is customer ke dues update ho gaye.");
+};
+$("sendRecBtn").onclick = async () => {
+const uid = $("custSelect").value;
+const title = $("recTitle").value.trim();
+if (!uid || !title) return alert("Customer chunein aur title likhein.");
+$("uploadMsg").textContent = "Save ho raha hai...";
+let fileUrl = $("recLink").value.trim();
+const file = $("recFile").files[0];
+if (file && !fileUrl) {
+const fileRef = ref(storage, "customers/" + uid + "/" + Date.now() + "_" + file.name);
+await uploadBytes(fileRef, file);
+fileUrl = await getDownloadURL(fileRef);
+}
+await addDoc(collection(db, "customers", uid, "records"), {
+type: $("recType").value,
+title: title,
+note: $("recNote").value.trim(),
+fileUrl: fileUrl,
+createdAt: Date.now()
+});
+$("recTitle").value = "";
+$("recNote").value = "";
+$("recFile").value = "";
+$("recLink").value = "";
+$("uploadMsg").textContent = "Customer ke private folder mein bhej diya gaya.";
+await loadSelectedCustomer(uid);
+};
+async function loadOrders() {
+const snap = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc")));
+const box = $("ownerOrderList");
+box.innerHTML = "";
+if (!snap.docs.length) {
+box.appendChild(el("div", { class: "card muted", text: "Abhi koi order nahi aaya hai." }));
+} else {
+snap.docs.forEach(d => {
+const o = d.data();
+const summary = (o.items || []).map(i => i.name + " x" + i.qty).join(", ");
+box.appendChild(el("div", { class: "card" }, [
+el("strong", { text: o.customerEmail + " — ₹" + o.total }),
+el("div", { class: "muted", text: summary })
+]));
+});
+}
+}
+$("cTabStore").onclick = () => { $("cStorePane").classList.remove("hidden"); $("cFilesPane").classList.add("hidden"); };
+$("cTabFiles").onclick = () => { $("cFilesPane").classList.remove("hidden"); $("cStorePane").classList.add("hidden"); };
+$("oTabProducts").onclick = () => {
+$("oProductsPane").classList.remove("hidden");
+$("oCustomersPane").classList.add("hidden");
+$("oOrdersPane").classList.add("hidden");
+};
+$("oTabCustomers").onclick = () => {
+$("oCustomersPane").classList.remove("hidden");
+$("oProductsPane").classList.add("hidden");
+$("oOrdersPane").classList.add("hidden");
+};
+$("oTabOrders").onclick = () => {
+$("oOrdersPane").classList.remove("hidden");
+$("oProductsPane").classList.add("hidden");
+$("oCustomersPane").classList.add("hidden");
+};                                                                                                                                                                                                                               </script>
+</body>
+</html>
